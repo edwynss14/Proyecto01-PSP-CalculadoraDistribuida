@@ -11,3 +11,10 @@ sin embargo para ello hay dos formas:
 ## Ejemplos de ejecución
 
 
+
+
+
+## Fallos
+
+Para romper el servidor, realicé una prueba en la que consiste en ejecutar el cliente desde el IDE y luego también 
+en la terminal. 
