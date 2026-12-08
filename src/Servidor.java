@@ -4,8 +4,10 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
 
 public class Servidor {
+    private static double ans = 0.0;
     public static void main(String[] args){
 
         try (ServerSocket servidor = new ServerSocket(6666)){
@@ -14,13 +16,15 @@ public class Servidor {
                 BufferedReader entrada = new BufferedReader(new InputStreamReader(cliente.getInputStream()));
                 PrintWriter salida = new PrintWriter(cliente.getOutputStream(), true)) {
                 System.out.println("Conectado desde: " + cliente.getInetAddress());
+                ans = 0.0;
                 String linea;
                 while ((linea = entrada.readLine()) != null) {
                     if (linea.trim().equalsIgnoreCase("ADIOS")) {
                         salida.println("OK Hasta luego");
                         break;
                     } else {
-                        salida.println("ECO: " + linea);
+                        String respuesta = procesarComando(linea);
+                        salida.println(respuesta);
                     }
 
                 }
@@ -30,6 +34,38 @@ public class Servidor {
             }
         }catch (IOException e){
             System.err.println("ERROR: " + e.getMessage());
+        }
+    }
+
+    public static String procesarComando(String linea){
+        if(linea.trim().isEmpty()){
+            return "ERR comando vacío";
+        }
+        String[] partes = linea.trim().split("\\s+");
+        String comando = partes[0].toUpperCase();
+        if(!comando.equalsIgnoreCase("SUMA") && !comando.equalsIgnoreCase("RESTA") && !comando.equalsIgnoreCase("MULTIPLICA") && !comando.equalsIgnoreCase("DIVIDE")){
+            return "ERR Comando desconocido";
+        } else if (partes.length != 3) {
+            return "ERR Número de argumentos inválidos";
+            
+        }
+        double num1;
+        double num2;
+
+        try{
+            if(partes[1].equalsIgnoreCase("ANS")){
+                num1 = ans;
+            }else{
+                num1 = Double.parseDouble(partes[1]);
+            }
+            if(partes[2].equalsIgnoreCase("ANS")){
+                num2 = ans;
+            }else{
+                num2 = Double.parseDouble(partes[2]);
+            }
+
+        }catch (NumberFormatException e){
+            return "ERR Los operandos deben ser números válidos";
         }
     }
 }
