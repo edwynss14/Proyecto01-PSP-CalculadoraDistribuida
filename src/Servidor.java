@@ -47,10 +47,11 @@ public class Servidor {
             return "ERR Comando desconocido";
         } else if (partes.length != 3) {
             return "ERR Número de argumentos inválidos";
-            
+
         }
         double num1;
         double num2;
+        double resultado = 0.0;
 
         try{
             if(partes[1].equalsIgnoreCase("ANS")){
@@ -67,5 +68,25 @@ public class Servidor {
         }catch (NumberFormatException e){
             return "ERR Los operandos deben ser números válidos";
         }
+        switch(comando){
+            case "SUMA":
+                resultado = num1 + num2;
+                break;
+            case "RESTA":
+                resultado = num1 - num2;
+                break;
+            case "MULTIPLICA":
+                resultado = num1 * num2;
+                break;
+            case "DIVIDE":
+                if (num2 == 0){
+                    return "ERR División por cero no está permitido";
+                } else if (num2 != 0) {
+                    resultado = num1/num2;
+                }
+                break;
+        }
+        ans = resultado;
+        return "OK " + resultado;
     }
 }
