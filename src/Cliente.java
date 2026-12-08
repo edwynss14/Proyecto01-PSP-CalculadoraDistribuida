@@ -14,9 +14,6 @@ public class Cliente {
             while(true){
                 System.out.println("> ");
                 String linea = scanner.nextLine();
-                if(linea.trim().isEmpty()){
-                    continue;
-                }
                 pr.println(linea);
                 String respuesta = br.readLine();
                 if(respuesta == null){
