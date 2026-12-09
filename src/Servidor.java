@@ -8,6 +8,7 @@ import java.util.ArrayList;
 
 public class Servidor {
     private static double ans = 0.0;
+    private static ArrayList<String> historial = new ArrayList<>();
     public static void main(String[] args){
 
         try (ServerSocket servidor = new ServerSocket(6666)){
@@ -37,12 +38,22 @@ public class Servidor {
         }
     }
 
+    // Este método procesa el comando que recibe en el cliente (Socket) y le devuelve una respuesta por parte del servidor
     public static String procesarComando(String linea){
         if(linea.trim().isEmpty()){
             return "ERR comando vacío";
         }
         String[] partes = linea.trim().split("\\s+");
         String comando = partes[0].toUpperCase();
+        if(comando.equalsIgnoreCase("HISTORIAL")){
+            if(partes.length != 1){
+                return "ERR Número de argumentos inválidos";
+            } else if (historial.isEmpty()) {
+                return "OK Historial vacío";
+            } else if (historial != null) {
+                return "OK " + String.join(" | ", historial); // método de java que saca de la lista todos los textos y los une todo en una cadena de texto
+            }
+        }
         if(!comando.equalsIgnoreCase("SUMA") && !comando.equalsIgnoreCase("RESTA") && !comando.equalsIgnoreCase("MULTIPLICA") && !comando.equalsIgnoreCase("DIVIDE")){
             return "ERR Comando desconocido";
         } else if (partes.length != 3) {
@@ -87,6 +98,7 @@ public class Servidor {
                 break;
         }
         ans = resultado;
+        historial.add(comando + " " + num1 + " " + num2 + " = " + resultado);
         return "OK " + resultado;
     }
 }
