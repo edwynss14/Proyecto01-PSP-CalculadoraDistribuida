@@ -17,21 +17,19 @@ despedida `OK Hasta luego`, para cerrar luego el Socket
 ## Tabla de comandos
 
 
-| Comando y formato      | Descripción | Respuesta correcta | Posibles errores                                                                                                          |
-|:-----------------------|:-----------:|:------------------:|:--------------------------------------------------------------------------------------------------------------------------|
-| **SUMA 2 3**           |    `2+3`    |       **5**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido**                  |
-| **RESTA**              |    `7-4`    |       **3**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido**                  |
-| **MULTIPLICACIÓN**     |    `3*3`    |       **9**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido**                  |
-| **DIVISIÓN**           |   `10/2`    |       **5**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido, dividir entre 0** |
+| Comando y formato  | Descripción | Respuesta correcta | Posibles errores                                                                                                          |
+|:-------------------|:-----------:|:------------------:|:--------------------------------------------------------------------------------------------------------------------------|
+| **SUMA 2 3**       |    `2+3`    |       **5**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido**                  |
+| **RESTA**          |    `7-4`    |       **3**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido**                  |
+| **MULTIPLICACION** |    `3*3`    |       **9**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido**                  |
+| **DIVISION**       |   `10/2`    |       **5**        | **Cadena de textos o carácteres especiales, detener ejecución antes de una respuesta, comando inválido, dividir entre 0** |
                                                                                  |
 
 ## Lista de códigos de error
 
-ERR_COMANDO: Comando desconocido
-ERR_ARGUMENTOS: Faltan operandos. Ejemplo: `SUMA 8`
-ERR_OPERANDO: Uno de los operandos no es un número válido
-ERR_DIV_CERO: Intetar dividir entre 0 en `DIV`
-ERR_SIN_ANS: Intentar usar ANS en una operación cuando el cliente no ha hecho ningún cálculo válido
+ERR Comando desconocido: Comando enviado no existe o está vacío
+ERR Número de argumentos inválidos: Faltan operandos o sobran. Ejemplo: `SUMA 8`
+ERR División por cero no está permitido: Intentar dividir entre 0 en `DIV`
 
 ## Estado del servidor
 
@@ -40,7 +38,30 @@ es compartidos para todos
 
 ## Diagrama de secuencias
 
-`Cliente` <--> `Servidor` 
+1. El `Servidor` abre `ServerSocket` en el puerto `6666` y expera conexiones
+2. El `Cliente` abre una conexión TCP contra `localhost:6666`
+3. El `Servidor` acepta el `Socket` y lo lleva a cabo un hilo independiente `ManejadorCliente`
+4. El `Cliente` envía una línea con un comando
+5. El hilo procesa la petición y responde `OK (resultado)` o `ERR (razón)`
+6. Los pasos  4 y 5 se repiten hasta que el `Cliente` envía `ADIOS`, que es cuando el servidor responde `OK Hasta luego` o rompa el servidor
+
+`Cliente` <--> `ManejadorCliente`<--> `Servidor` 
         conexión
 ## Ejemplo de sesión
 
+## Ejemplo de sesión
+
+```text
+C: SUMA 4 4
+S: OK 8.0
+C: SUMA ANS 1
+S: OK 9.0
+C: DIVIDE 10 0
+S: ERR División por cero no está permitido
+C: HISTORTIAL
+S: ERR Comando desconocido
+C: HISTORIAL
+S: OK [127.0.0.1:41566] SUMA 4.0 4.0 = 8.0 | [127.0.0.1:41566] SUMA 8.0 1.0 = 9.0
+C: ADIOS
+S: OK Hasta luego
+```
