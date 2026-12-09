@@ -24,7 +24,7 @@ y ejecutamos con
 ``java Servidor`` y ``java Cliente``
 
 
-## Ejemplos de ejecución
+## Ejemplos de ejecución.
 
 ```text
 edwyn@edwyn-HP-Pavilion-Notebook-15-bc5xxx:~$ nc localhost 6666
