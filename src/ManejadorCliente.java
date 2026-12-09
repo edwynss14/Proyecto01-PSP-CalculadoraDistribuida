@@ -3,13 +3,12 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
-import java.util.ArrayList;
+
 
 
 public class ManejadorCliente implements Runnable{
     private Socket cliente;
     private double ans = 0.0;
-    private ArrayList<String> historial = new ArrayList<>();
 
     public ManejadorCliente(Socket cliente){
         this.cliente = cliente;
@@ -45,11 +44,8 @@ public class ManejadorCliente implements Runnable{
         if(comando.equalsIgnoreCase("HISTORIAL")){
             if(partes.length != 1){
                 return "ERR Número de argumentos inválidos";
-            } else if (historial.isEmpty()) {
-                return "OK Historial vacío";
-            } else if (historial != null) {
-                return "OK " + String.join(" | ", historial); // método de java que saca de la lista todos los textos y los une todo en una cadena de texto
             }
+            return Servidor.obtenerHistorial();
         }
         if(!comando.equalsIgnoreCase("SUMA") && !comando.equalsIgnoreCase("RESTA") && !comando.equalsIgnoreCase("MULTIPLICA") && !comando.equalsIgnoreCase("DIVIDE")){
             return "ERR Comando desconocido";
@@ -95,7 +91,8 @@ public class ManejadorCliente implements Runnable{
                 break;
         }
         ans = resultado;
-        historial.add(comando + " " + num1 + " " + num2 + " = " + resultado);
+        Servidor.agregarHistorial("[" + cliente.getInetAddress().getHostAddress() + ":" + cliente.getPort() + "] "
+        + comando + " " + num1 + " " + num2 + " = " + resultado);
         return "OK " + resultado;
     }
 }

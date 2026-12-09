@@ -101,4 +101,20 @@ public class Servidor {
         historial.add(comando + " " + num1 + " " + num2 + " = " + resultado);
         return "OK " + resultado;
     }
+    public static synchronized void agregarHistorial(String registro){
+        if(historial.size() >= 10){
+            historial.remove(0);
+        }
+        historial.add(registro);
+    }
+
+    public static synchronized String obtenerHistorial(){
+        if(historial.isEmpty()){
+            return "OK Historial vacío";
+        } else{
+            return "OK " + String.join(" | ", historial);
+
+            
+        }
+    }
 }
