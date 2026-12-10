@@ -32,6 +32,7 @@ public class ManejadorCliente implements Runnable{
         }catch (IOException e){
             System.out.println("Cliente desconectado: " + e.getMessage());
         }
+        Servidor.clienteDesconectado();
     }
 
     //crear el mismo método (sin static) "procesar comando" porque si utilizo el del servidor , todos los clientes compartirían la misma variable ans e historial
