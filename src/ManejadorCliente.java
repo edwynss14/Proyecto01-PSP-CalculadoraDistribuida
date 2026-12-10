@@ -48,52 +48,121 @@ public class ManejadorCliente implements Runnable{
             }
             return Servidor.obtenerHistorial();
         }
-        if(!comando.equalsIgnoreCase("SUMA") && !comando.equalsIgnoreCase("RESTA") && !comando.equalsIgnoreCase("MULTIPLICA") && !comando.equalsIgnoreCase("DIVIDE")){
+        if(!comando.equalsIgnoreCase("SUMA") && !comando.equalsIgnoreCase("RESTA") && !comando.equalsIgnoreCase("MULTIPLICA") && !comando.equalsIgnoreCase("DIVIDE") && !comando.equalsIgnoreCase("RAIZ") && !comando.equalsIgnoreCase("POT") && !comando.equalsIgnoreCase("PORC") && !comando.equalsIgnoreCase("MEDIA") && !comando.equalsIgnoreCase("MAX")){
             return "ERR Comando desconocido";
-        } else if (partes.length != 3) {
-            return "ERR Número de argumentos inválidos";
-
         }
-        double num1;
-        double num2;
+        double[] nums = new double[partes.length - 1];
         double resultado = 0.0;
 
         try{
-            if(partes[1].equalsIgnoreCase("ANS")){
-                num1 = ans;
-            }else{
-                num1 = Double.parseDouble(partes[1]);
+            for(int i = 1; i < partes.length; i++){
+                if(partes[i].equalsIgnoreCase("ANS")){
+                    nums[i-1] = ans;
+                }else{
+                    nums[i-1] = Double.parseDouble(partes[i]);
+                }
             }
-            if(partes[2].equalsIgnoreCase("ANS")){
-                num2 = ans;
-            }else{
-                num2 = Double.parseDouble(partes[2]);
-            }
+
 
         }catch (NumberFormatException e){
             return "ERR Los operandos deben ser números válidos";
         }
         switch(comando){
             case "SUMA":
-                resultado = num1 + num2;
-                break;
-            case "RESTA":
-                resultado = num1 - num2;
-                break;
-            case "MULTIPLICA":
-                resultado = num1 * num2;
-                break;
-            case "DIVIDE":
-                if (num2 == 0){
-                    return "ERR División por cero no está permitido";
-                } else if (num2 != 0) {
-                    resultado = num1/num2;
+                if(partes.length < 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                resultado = nums[0];
+                for(int i = 1; i < nums.length; i++){
+                    resultado += nums[i];
                 }
                 break;
+            case "RESTA":
+                if(partes.length < 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                resultado = nums[0];
+                for(int i = 1; i < nums.length; i++){
+                    resultado -= nums[i];
+                }
+                break;
+            case "MULTIPLICA":
+                if(partes.length < 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                resultado = nums[0];
+                for(int i = 1; i < nums.length; i++){
+                    resultado *= nums[i];
+                }
+                break;
+            case "DIVIDE":
+                if(partes.length < 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                resultado = nums[0];
+                for(int i = 1; i < nums.length; i++){
+                    if(nums[i] == 0){
+                        return "ERR División por cero no está permitido";
+                    }else{
+                        resultado /= nums[i];
+                    }
+                }
+                break;
+            case "RAIZ":
+                if(partes.length != 2){
+                    return "ERR Número de argumentos inválidos";
+                }else if(nums[0] < 0){
+                    return "ERR No se puede calcular la raíz de un número negativo";
+                }else{
+                    resultado = Math.sqrt(nums[0]);
+                }
+
+                break;
+
+            case "POT":
+                if(partes.length != 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                resultado = Math.pow(nums[0], nums[1]);
+                break;
+
+            case "PORC":
+                if(partes.length != 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                resultado = (nums[0]*nums[1])/100;
+                break;
+
+            case "MEDIA":
+                if(partes.length < 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                double suma = 0;
+                for(int i = 0; i < partes.length - 1; i++){
+                    suma += nums[i];
+                }
+                resultado = suma/nums.length;
+                break;
+
+            case "MAX":
+                if(partes.length < 3 ){
+                    return "ERR Número de argumentos inválidos";
+                }
+                resultado = nums[0];
+                for(int i = 1; i < nums.length; i++){
+                    if(nums[i] > resultado){
+                        resultado = nums[i];
+                    }
+                }
+                break;
+
         }
         ans = resultado;
-        Servidor.agregarHistorial("[" + cliente.getInetAddress().getHostAddress() + ":" + cliente.getPort() + "] "
-        + comando + " " + num1 + " " + num2 + " = " + resultado);
+        String operandos = "";
+        for(int i = 0; i < nums.length; i++){
+            operandos += nums[i] + " ";
+        }
+        Servidor.agregarHistorial("[" + cliente.getInetAddress().getHostAddress() + ":" + cliente.getPort() + "] " + comando + " " + operandos + "= " + resultado);
         return "OK " + resultado;
     }
 }
