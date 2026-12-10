@@ -3,12 +3,14 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
-
+import java.util.ArrayList;
 
 
 public class ManejadorCliente implements Runnable{
     private Socket cliente;
     private double ans = 0.0;
+    private ArrayList <String> nombres = new ArrayList<>();
+    private ArrayList <Double>  valores = new ArrayList<>();
 
     public ManejadorCliente(Socket cliente){
         this.cliente = cliente;
@@ -18,7 +20,6 @@ public class ManejadorCliente implements Runnable{
         try (Socket s = cliente;
              BufferedReader br = new BufferedReader(new InputStreamReader(cliente.getInputStream()));
              PrintWriter pr = new PrintWriter(cliente.getOutputStream(), true);){
-
             String linea;
             while((linea = br.readLine()) != null){
                 if(linea.trim().equalsIgnoreCase("ADIOS")){
@@ -42,12 +43,42 @@ public class ManejadorCliente implements Runnable{
         }
         String[] partes = linea.trim().split("\\s+");
         String comando = partes[0].toUpperCase();
-        if(comando.equalsIgnoreCase("HISTORIAL")){
-            if(partes.length != 1){
+        if(comando.equalsIgnoreCase("HISTORIAL")) {
+            if (partes.length != 1) {
                 return "ERR Número de argumentos inválidos";
+            } else {
+                return Servidor.obtenerHistorial();
             }
-            return Servidor.obtenerHistorial();
         }
+            if(comando.equalsIgnoreCase("GUARDAR")){
+                if(partes.length != 3){
+                    return "ERR Número de argumentos inválidos";
+                }
+                double valor;
+                if(partes[2].equalsIgnoreCase("ANS")){
+                    valor = ans;
+                } else {
+                    try {
+                        valor = Double.parseDouble(partes[2]);
+                    } catch (NumberFormatException e) {
+                        return "ERR El valor debe ser un número válido";
+                    }
+                }
+                    boolean encontrada = false;
+                    for(int i = 0; i < nombres.size(); i++){
+                        if(nombres.get(i).equalsIgnoreCase(partes[1])){
+                            valores.set(i, valor);
+                            encontrada = true;
+                        }
+                    }
+                    if(!encontrada){
+                        nombres.add(partes[1]);
+                        valores.add(valor);
+                    }
+                    return "OK " + partes[1] + " = " + valor;
+                }
+
+
         if(!comando.equalsIgnoreCase("SUMA") && !comando.equalsIgnoreCase("RESTA") && !comando.equalsIgnoreCase("MULTIPLICA") && !comando.equalsIgnoreCase("DIVIDE") && !comando.equalsIgnoreCase("RAIZ") && !comando.equalsIgnoreCase("POT") && !comando.equalsIgnoreCase("PORC") && !comando.equalsIgnoreCase("MEDIA") && !comando.equalsIgnoreCase("MAX")){
             return "ERR Comando desconocido";
         }
@@ -59,7 +90,12 @@ public class ManejadorCliente implements Runnable{
                 if(partes[i].equalsIgnoreCase("ANS")){
                     nums[i-1] = ans;
                 }else{
-                    nums[i-1] = Double.parseDouble(partes[i]);
+                    int pos = nombres.indexOf(partes[i]);
+                    if (pos != -1){
+                        nums[i-1] = valores.get(pos);
+                    } else {
+                        nums[i-1] = Double.parseDouble(partes[i]);
+                    }
                 }
             }
 

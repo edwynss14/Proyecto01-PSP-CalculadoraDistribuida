@@ -90,15 +90,44 @@ OK Hasta luego
 edwyn@edwyn-HP-Pavilion-Notebook-15-bc5xxx:~$ 
 ```
 
+**Servidor con más operandos**
+
+```text
+edwyn@edwyn-HP-Pavilion-Notebook-15-bc5xxx:~$ nc localhost 6666
+MAX 4 5 9
+OK 9.0
+MEDIA ans 9 8 4 2
+OK 6.4
+MAX POT 2 10
+ERR Los operandos deben ser números válidos
+POT 2 10
+OK 1024.0
+PORC 2 34
+OK 0.68
+```
+
 **Servidor lleno**
 
 ```text
 edwyn@edwyn-HP-Pavilion-Notebook-15-bc5xxx:~$ nc localhost 6666
 ERR Servidor lleno
-``
+```
 
+**Servidor con GUARDAR**
 
-
+```text
+edwyn@edwyn-HP-Pavilion-Notebook-15-bc5xxx:~$ nc localhost 6666
+SUMA 3 4
+OK 7.0
+GUARDAR base ANS 
+OK base = 7.0
+GUARDAR iva 21
+OK iva = 21.0
+MUTIPLICA base iva
+ERR Comando desconocido
+MULTIPLICA base iva
+OK 147.0
+```
 
 
 ## Fallos
