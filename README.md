@@ -88,8 +88,15 @@ ADIOS
 OK Hasta luego
 ^C
 edwyn@edwyn-HP-Pavilion-Notebook-15-bc5xxx:~$ 
-
 ```
+
+**Servidor lleno**
+
+```text
+edwyn@edwyn-HP-Pavilion-Notebook-15-bc5xxx:~$ nc localhost 6666
+ERR Servidor lleno
+``
+
 
 
 
