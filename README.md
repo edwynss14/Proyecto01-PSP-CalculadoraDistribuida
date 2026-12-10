@@ -146,3 +146,10 @@ en la clase hilo, solo a diferencia de que ahí van todos los flujos de textos y
 de ahí se instancia el hilo en el servidor y pueda aceptar a más clientes. Sobre el synchronized como son varios hilos
 que se ejecutan simultáneamente que leen y modifican el historial en el Servidor, se utiliza para evitar que dos hilos se alteren
 a la vez
+
+- Problema: Duda de bucles con arrays dentro de un array al momento de meter más operandos
+- Solución: Gemini decía que estaba metiendo un bucle partes.lenght cuando era nums.lenght, ya que solo nos interesa coger valores númericos,
+a mayores de que son bucles anidados, ya estaba comprobando si se cumplía la condición de números de argumentos
+
+- Problema: Como gestionar "GUARDAR" de una manera que pudiera implementar en declarar los números
+- Solución: Crear dos arraylist, y de ahí usar los métodos index, de las posiciones y comprobar. (Lo más díficil para mí ha sido gestionar "guardar", quiero mejorar mi nivel en ese sentido)
