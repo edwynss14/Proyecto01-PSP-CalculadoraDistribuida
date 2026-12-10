@@ -5,14 +5,15 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class Servidor {
     private static ArrayList<String> historial = new ArrayList<>();
     private static final int n_clientes = 5;
+    private static ExecutorService pool = Executors.newFixedThreadPool(n_clientes);
     private static AtomicInteger clientesAct = new AtomicInteger(0);
-    private Socket cliente;
     public static void main(String[] args){
 
         try (ServerSocket servidor = new ServerSocket(6666)){
@@ -20,14 +21,14 @@ public class Servidor {
             while(true){
                 Socket cliente = servidor.accept();
                 if(clientesAct.get() >= 5){
-                    Socket s = cliente;
                     PrintWriter pr = new PrintWriter(cliente.getOutputStream(), true);
                     pr.println("ERR Servidor lleno");
                     cliente.close();
+                }else{
+                    int totalClientes = clientesAct.incrementAndGet();
+                    System.out.println("Cliente conectado desde: " + cliente.getInetAddress() + ":" + cliente.getPort());
+                    pool.execute(new ManejadorCliente(cliente));
                 }
-                System.out.println("Cliente conectado desde: " + cliente.getInetAddress() + ":" + cliente.getPort());
-                new Thread(new ManejadorCliente(cliente)).start();
-                Executors.newFixedThreadPool(n_clientes);
             }
         }catch (IOException e){
             System.err.println("ERROR: " + e.getMessage());
@@ -51,5 +52,10 @@ public class Servidor {
 
 
         }
+    }
+
+    //método, que disminuye el total de clientes cuando uno se salga
+    public static void clienteDesconectado(){
+        clientesAct.decrementAndGet();
     }
 }
